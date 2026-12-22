@@ -574,9 +574,14 @@ const messages = {
       eyebrow: 'Primeiro, seu contexto',
       title: 'Prepare as informações para a conversa.',
       description:
-        'Os campos montam um resumo local para você copiar e compartilhar. Não há envio automático, confirmação de recebimento ou agendamento por esta página.',
+        'Envie seus dados à Paragan. Assim que recebermos o formulário, você será direcionado ao WhatsApp comercial.',
       optional: '(opcional)',
-      submit: 'Preparar resumo',
+      submit: 'Enviar e abrir WhatsApp',
+      sending: 'Enviando seus dados…',
+      validationError: 'Revise os dados preenchidos e tente novamente.',
+      sendError:
+        'Não foi possível confirmar o envio. Seus dados continuam no formulário; tente novamente.',
+      whatsappMessage: 'Olá! Preenchi o formulário de contato da Paragan e gostaria de conversar.',
     },
     fields: {
       name: { label: 'Seu nome', placeholder: 'Como podemos chamar você?' },
@@ -600,7 +605,7 @@ const messages = {
         label: 'O que sua operação precisa avaliar?',
         placeholder:
           'Ex.: queremos migrar uma base de sellers e conectar pagamentos ao nosso sistema de pedidos.',
-        hint: 'Informe os fluxos e as dependências conhecidas. Não inclua documentos, credenciais ou dados de compradores; nada será enviado automaticamente.',
+        hint: 'Informe os fluxos e as dependências conhecidas. Não inclua documentos, credenciais ou dados de compradores.',
       },
     },
     interests: {
@@ -630,20 +635,6 @@ const messages = {
       github: 'GitHub',
       community: 'Evento / Comunidade',
       other: 'Outro canal',
-    },
-    brief: {
-      template:
-        'Avaliação da operação com a Paragan\n\nNome: {name}\nEmpresa ou projeto: {company}\nCargo ou papel: {role}\nE-mail: {email}\nWhatsApp para retorno: {phone}\nSite: {website}\nInteresses: {interests}\nComo conheci a Paragan: {source}\n\nO que preciso avaliar:\n{message}',
-      missingWebsite: 'Ainda não informado',
-      missingInterests: 'Quero avaliar a aderência do produto',
-      separator: ', ',
-      region: 'Resumo da conversa',
-      ready: 'Resumo pronto para compartilhar. Nenhuma solicitação foi enviada à Paragan.',
-      label: 'Resumo para copiar',
-      copy: 'Copiar resumo',
-      copied:
-        'Resumo copiado. Cole na conversa comercial para compartilhar; copiar não envia os dados.',
-      failed: 'Não foi possível copiar automaticamente. Selecione o resumo abaixo para copiar.',
     },
   },
   artwork: {

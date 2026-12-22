@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -15,8 +15,8 @@ import {
 import { SectionLabel, SectionHeading } from '../primitives';
 import { frame, section, micro } from '../styles';
 import { cn } from '@/lib/utils';
-import { content, formatIndex, t } from '@/i18n';
-import { presentation } from '@/config/site';
+import { content, formatIndex } from '@/i18n';
+import { destinations, presentation } from '@/config/site';
 
 const copy = content('inquiry');
 const interests = Object.entries(copy.interests);
@@ -39,46 +39,49 @@ export function ContactSection({
   };
 } = {}) {
   const [selectedInterests, setSelectedInterests] = useState<string[]>([interests[0][0]]);
-  const [brief, setBrief] = useState('');
-  const [copyStatus, setCopyStatus] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState('');
+  const attempt = useRef<{ payload: string; id: string } | null>(null);
   const dedicatedPage = variant === 'page';
 
-  function prepare(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitting) return;
+
     const data = new FormData(event.currentTarget);
-    setBrief(
-      t('inquiry.brief.template', {
-        name: String(data.get('name') ?? ''),
-        company: String(data.get('company') ?? ''),
-        role: copy.roles[data.get('role') as keyof typeof copy.roles],
-        email: String(data.get('email') ?? ''),
-        phone: String(data.get('phone') ?? ''),
-        website: String(data.get('website') || copy.brief.missingWebsite),
-        interests:
-          interests
-            .filter(([id]) => selectedInterests.includes(id))
-            .map(([, label]) => label)
-            .join(copy.brief.separator) || copy.brief.missingInterests,
-        source: copy.sources[data.get('source') as keyof typeof copy.sources],
-        message: String(data.get('message') ?? ''),
-      }),
-    );
-    setCopyStatus('');
+    const fields = { ...Object.fromEntries(data), interests: selectedInterests };
+    const payload = JSON.stringify(fields);
+    if (attempt.current?.payload !== payload) {
+      attempt.current = { payload, id: crypto.randomUUID() };
+    }
+
     setFormError('');
+    setSubmitting(true);
+
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...fields, submissionId: attempt.current.id }),
+      });
+      if (response.status !== 204) {
+        setFormError(response.status === 400 ? copy.form.validationError : copy.form.sendError);
+        setSubmitting(false);
+        return;
+      }
+    } catch {
+      setFormError(copy.form.sendError);
+      setSubmitting(false);
+      return;
+    }
+
+    const whatsapp = new URL(destinations.social.whatsapp);
+    whatsapp.searchParams.set('text', copy.form.whatsappMessage);
+    window.location.assign(whatsapp.href);
   }
 
   function reportInvalid() {
     if (pageCopy) setFormError(pageCopy.validationError);
-  }
-
-  async function copyBrief() {
-    try {
-      await navigator.clipboard.writeText(brief);
-      setCopyStatus(copy.brief.copied);
-    } catch {
-      setCopyStatus(copy.brief.failed);
-    }
   }
 
   return (
@@ -117,7 +120,9 @@ export function ContactSection({
           )}
 
           <form
-            onSubmit={prepare}
+            method="post"
+            action="/api/contact"
+            onSubmit={submit}
             onInvalidCapture={reportInvalid}
             onInput={() => setFormError('')}
             onChange={() => setFormError('')}
@@ -343,58 +348,16 @@ export function ContactSection({
                 type="submit"
                 size="lg"
                 variant="cta"
+                disabled={submitting}
                 className="min-h-11 w-full! shrink-0 rounded-md sm:w-full!"
               >
-                {copy.form.submit}
+                {submitting ? copy.form.sending : copy.form.submit}
               </Button>
             </div>
 
-            {brief && (
-              <div
-                className="border-t border-border bg-muted/10 p-6 md:p-8"
-                role="region"
-                aria-label={copy.brief.region}
-              >
-                <p
-                  role="status"
-                  aria-live={dedicatedPage ? 'polite' : undefined}
-                  aria-atomic={dedicatedPage ? 'true' : undefined}
-                  className="mb-4 text-sm"
-                >
-                  {copy.brief.ready}
-                </p>
-                <Label htmlFor="conversation-brief" className="text-sm font-normal">
-                  {copy.brief.label}
-                </Label>
-                <Textarea
-                  id="conversation-brief"
-                  value={brief}
-                  readOnly
-                  rows={8}
-                  className="mt-2"
-                />
-                <Button
-                  type="button"
-                  size="xs"
-                  variant="primary"
-                  onClick={copyBrief}
-                  className="mt-4 min-h-11 rounded-md"
-                >
-                  {copy.brief.copy}
-                </Button>
-                <p
-                  role="status"
-                  aria-live={dedicatedPage ? 'polite' : undefined}
-                  aria-atomic={dedicatedPage ? 'true' : undefined}
-                  className={cn(
-                    'mt-3 text-xs leading-relaxed',
-                    dedicatedPage ? 'text-foreground-2' : 'text-muted-foreground',
-                  )}
-                >
-                  {copyStatus}
-                </p>
-              </div>
-            )}
+            <p role="status" className="sr-only">
+              {submitting ? copy.form.sending : ''}
+            </p>
           </form>
         </div>
       </div>

@@ -51,7 +51,7 @@ export const destinations = {
   social: {
     instagram: 'https://instagram.com/paraganlabs',
     telegram: 'https://paraganlabs.t.me',
-    whatsapp: 'https://wa.me/5573988801054',
+    whatsapp: 'https://wa.me/5511933531271',
   },
 };
 

@@ -110,20 +110,10 @@ function validate(group, prefix = '') {
 validate(messages);
 assert.throws(() => translator('missing.message'));
 assert.equal(translator('brand.copyright', { year: '2026' }), '© 2026 Paragan');
-const brief = translator('inquiry.brief.template', {
-  name: 'Teste {name}',
-  company: 'Teste',
-  role: messages.inquiry.roles.founder,
-  email: 'teste@example.invalid',
-  phone: '0',
-  website: messages.inquiry.brief.missingWebsite,
-  interests: messages.inquiry.interests.launch,
-  source: messages.inquiry.sources.referral,
-  message: '<script>test</script>',
-});
-assert.ok(brief.includes('Teste {name}'));
-assert.ok(brief.includes('<script>test</script>'));
-assert.ok(!brief.includes('[object Object]'));
+assert.equal(
+  translator('brand.copyright', { year: '{year}<script>test</script>' }),
+  '© {year}<script>test</script> Paragan',
+);
 
 for (const menu of Object.values(messages.navigation)) {
   for (const id of Object.keys(menu.items))
