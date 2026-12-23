@@ -581,7 +581,8 @@ const messages = {
       validationError: 'Revise os dados preenchidos e tente novamente.',
       sendError:
         'Não foi possível confirmar o envio. Seus dados continuam no formulário; tente novamente.',
-      whatsappMessage: 'Olá! Preenchi o formulário de contato da Paragan e gostaria de conversar.',
+      success: 'Dados enviados, entraremos em contato em breve.',
+      openWhatsapp: 'Abrir WhatsApp agora',
     },
     fields: {
       name: { label: 'Seu nome', placeholder: 'Como podemos chamar você?' },

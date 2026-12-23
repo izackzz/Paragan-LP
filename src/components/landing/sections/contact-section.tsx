@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -39,14 +39,27 @@ export function ContactSection({
   };
 } = {}) {
   const [selectedInterests, setSelectedInterests] = useState<string[]>([interests[0][0]]);
-  const [submitting, setSubmitting] = useState(false);
+  const [status, setStatus] = useState<'idle' | 'sending' | 'sent'>('idle');
   const [formError, setFormError] = useState('');
   const attempt = useRef<{ payload: string; id: string } | null>(null);
+  const confirmation = useRef<HTMLParagraphElement>(null);
   const dedicatedPage = variant === 'page';
+  const sent = status === 'sent';
+
+  useEffect(() => {
+    if (!sent) return;
+
+    confirmation.current?.focus();
+    const redirect = window.setTimeout(() => {
+      window.location.assign(destinations.social.whatsapp);
+    }, 3000);
+
+    return () => window.clearTimeout(redirect);
+  }, [sent]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (submitting) return;
+    if (status !== 'idle') return;
 
     const data = new FormData(event.currentTarget);
     const fields = { ...Object.fromEntries(data), interests: selectedInterests };
@@ -56,7 +69,7 @@ export function ContactSection({
     }
 
     setFormError('');
-    setSubmitting(true);
+    setStatus('sending');
 
     try {
       const response = await fetch('/api/contact', {
@@ -66,18 +79,16 @@ export function ContactSection({
       });
       if (response.status !== 204) {
         setFormError(response.status === 400 ? copy.form.validationError : copy.form.sendError);
-        setSubmitting(false);
+        setStatus('idle');
         return;
       }
     } catch {
       setFormError(copy.form.sendError);
-      setSubmitting(false);
+      setStatus('idle');
       return;
     }
 
-    const whatsapp = new URL(destinations.social.whatsapp);
-    whatsapp.searchParams.set('text', copy.form.whatsappMessage);
-    window.location.assign(whatsapp.href);
+    setStatus('sent');
   }
 
   function reportInvalid() {
@@ -120,6 +131,7 @@ export function ContactSection({
           )}
 
           <form
+            hidden={sent}
             method="post"
             action="/api/contact"
             onSubmit={submit}
@@ -348,17 +360,31 @@ export function ContactSection({
                 type="submit"
                 size="lg"
                 variant="cta"
-                disabled={submitting}
+                disabled={status === 'sending'}
                 className="min-h-11 w-full! shrink-0 rounded-md sm:w-full!"
               >
-                {submitting ? copy.form.sending : copy.form.submit}
+                {status === 'sending' ? copy.form.sending : copy.form.submit}
               </Button>
             </div>
 
             <p role="status" className="sr-only">
-              {submitting ? copy.form.sending : ''}
+              {status === 'sending' ? copy.form.sending : ''}
             </p>
           </form>
+
+          <div className={sent ? 'p-6 md:p-8' : 'sr-only'}>
+            <p ref={confirmation} role="status" tabIndex={-1} className="text-lg font-medium">
+              {sent ? copy.form.success : ''}
+            </p>
+            {sent && (
+              <a
+                href={destinations.social.whatsapp}
+                className="mt-4 inline-flex min-h-11 items-center text-sm underline underline-offset-4"
+              >
+                {copy.form.openWhatsapp}
+              </a>
+            )}
+          </div>
         </div>
       </div>
     </section>
