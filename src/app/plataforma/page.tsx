@@ -38,7 +38,9 @@ export default function PlatformPage() {
             href={item.href}
             className="min-h-11 border-r border-b border-border px-3 py-3 text-foreground-2 hover:bg-hover focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand"
           >
-            <span className="mr-2 font-mono text-foreground-2">0{index + 1}</span>
+            <span className="mr-2 font-mono text-foreground-2">
+              {String(index + 1).padStart(2, '0')}
+            </span>
             {item.label}
           </a>
         ))}

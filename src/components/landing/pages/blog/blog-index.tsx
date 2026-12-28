@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Rss, ArrowLeft, ArrowRight } from 'lucide-react';
+import { destinations } from '@/config/site';
 import { getCategories, getPage } from '@/lib/blog/repository';
 import { listingUrl } from '@/lib/blog/urls';
 import { listingStructuredData, serializeJsonLd } from '@/lib/blog/structured-data';
@@ -30,7 +31,7 @@ export async function BlogIndex({ page = 1, category }: { page?: number; categor
         </div>
         <div className={styles.searchTools}>
           <BlogSearch />
-          <a href="/blog/feed.xml" aria-label={copy.feed} className={styles.iconLink}>
+          <a href={destinations.blogFeed} aria-label={copy.feed} className={styles.iconLink}>
             <Rss size={16} aria-hidden="true" />
           </a>
         </div>

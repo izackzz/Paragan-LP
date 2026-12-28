@@ -9,6 +9,7 @@ import {
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { ScrollFade } from '@/components/ui/scroll-fade';
 import { WrapText } from 'lucide-react';
+import { blogCopy as copy } from '@/i18n/messages/pages/blog';
 import type { CodeBlockLine } from '@/components/reui/code-block/code-block-highlight';
 import type { CompiledCode } from '@/lib/blog/types';
 import styles from '../blog.module.css';
@@ -112,15 +113,15 @@ export function ArticleCodeBlock({
             {block.title}
           </CodeBlockTitle>
           <CodeBlockWrapToggle
-            aria-label="Ativar ou desativar quebra de linha"
-            title="Quebra de linha"
+            aria-label={copy.toggleWrap}
+            title={copy.wrap}
             className="ml-auto min-h-9 min-w-9 rounded-md px-2 text-slate-300 transition-colors data-[state=on]:bg-slate-700 data-[state=on]:text-sky-300"
           >
             <WrapText size={16} aria-hidden="true" />
           </CodeBlockWrapToggle>
           <CodeBlockCopyButton
             className="min-h-9 min-w-9 rounded-md transition-all duration-200 data-[copied]:bg-emerald-400/10 data-[copied]:text-emerald-300 motion-reduce:transition-none"
-            labels={{ copy: 'Copiar código', copied: 'Copiado!' }}
+            labels={{ copy: copy.copyCode, copied: copy.copied }}
           />
         </CodeBlockHeader>
         <ScrollFade className="[--scroll-fade-background:#101722]">

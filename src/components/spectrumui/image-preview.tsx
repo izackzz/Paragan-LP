@@ -4,6 +4,7 @@
 import Image from 'next/image';
 import { X, Maximize2 } from 'lucide-react';
 import * as Dialog from '@radix-ui/react-dialog';
+import { blogCopy as copy } from '@/i18n/messages/pages/blog';
 import { cn } from '@/lib/utils';
 
 export default function ImagePreview({
@@ -26,7 +27,7 @@ export default function ImagePreview({
           'group relative block w-full cursor-zoom-in overflow-hidden rounded-xl border border-border bg-surface-1 p-2 outline-offset-4',
           className,
         )}
-        aria-label={`Ampliar imagem: ${alt}`}
+        aria-label={copy.zoomImage(alt)}
       >
         <Image
           src={src}
@@ -52,7 +53,7 @@ export default function ImagePreview({
           <div className="mb-3 flex items-center justify-between gap-4 pl-2">
             <Dialog.Title className="text-sm leading-relaxed text-foreground-2">{alt}</Dialog.Title>
             <Dialog.Close
-              aria-label="Fechar imagem ampliada"
+              aria-label={copy.closeImage}
               className="flex size-11 shrink-0 items-center justify-center rounded-xl text-foreground-2 hover:bg-hover"
             >
               <X size={20} />

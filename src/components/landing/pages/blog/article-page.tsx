@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { frame } from '@/components/landing/styles';
 import { ActionLink } from '@/components/landing/primitives';
+import { destinations } from '@/config/site';
 import { blogCopy as copy } from '@/i18n/messages/pages/blog';
 import type { BlogPost } from '@/lib/blog/types';
 import { absoluteUrl, postUrl } from '@/lib/blog/urls';
@@ -26,7 +27,7 @@ export function ArticlePage({ post }: { post: BlogPost }) {
       />
       <div className={styles.articleLayout}>
         <header className={styles.articleHeader}>
-          <Link href="/blog" className={styles.backLink}>
+          <Link href={destinations.blog} className={styles.backLink}>
             <ArrowLeft size={14} aria-hidden="true" />
             {copy.back}
           </Link>
@@ -80,8 +81,8 @@ export function ArticlePage({ post }: { post: BlogPost }) {
           {copy.cta}
         </h2>
         <div className="flex flex-wrap gap-4">
-          <ActionLink href="/contato">{copy.contact}</ActionLink>
-          <ActionLink href="/plataforma" secondary>
+          <ActionLink href={destinations.contact}>{copy.contact}</ActionLink>
+          <ActionLink href={destinations.platform} secondary>
             {copy.platform}
           </ActionLink>
         </div>

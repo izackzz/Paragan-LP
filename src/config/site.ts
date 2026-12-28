@@ -24,6 +24,8 @@ export const destinations = {
   home: '/#inicio',
   contact: '/contato',
   blog: '/blog',
+  blogFeed: '/blog/feed.xml',
+  platform: '/plataforma',
   preview: '/#previa-produto',
   checkout: '/checkout',
   finance: '/financeiro',

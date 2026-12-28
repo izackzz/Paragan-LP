@@ -57,7 +57,7 @@ for (const file of await files(path.join(root, 'src'))) {
     if (ts.isJsxAttribute(node)) {
       const name = node.name.getText(source);
       if (copyAttributes.has(name) && node.initializer && ts.isStringLiteral(node.initializer)) {
-        report(node, `literal ${name}`);
+        if (name !== 'alt' || node.initializer.text !== '') report(node, `literal ${name}`);
       }
       if (
         ['href', 'src'].includes(name) &&
